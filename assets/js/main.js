@@ -33,25 +33,10 @@
     { file: 'depoimento-gabriel', name: 'Gabriel', tag: 'Extração de siso · 17 anos', quote: 'Eu estava bem ansioso, mas fui acalmado. Foi tudo muito tranquilo.' }
   ];
 
+  // vídeo aberto pelo botão da seção Nossa história
   const POSTS = [
-    { file: 'zigomatico', cat: 'implantes', catLabel: 'Implantes', title: 'Implante zigomático: quando falta osso',
-      desc: 'Ouviu que não tinha osso para implante e que teria que usar prótese móvel para sempre? Entenda como o implante zigomático pode ser uma segunda opção para ter dentes fixos.' },
     { file: 'trauma-carla', cat: 'bem-estar', catLabel: 'Medo de dentista', title: 'Trauma de dentista: a história da Carla',
-      desc: 'A fundadora do Instituto conta a experiência que viveu na infância e por que ela fez do acolhimento a base de tudo. Para quem tem medo e quer dar uma nova chance.' },
-    { file: 'tomografia-computadorizada', cat: 'tecnologia', catLabel: 'Exames', title: 'Tomografia computadorizada',
-      desc: 'Por que o exame em 3D faz diferença no planejamento do seu tratamento, trazendo mais previsibilidade e segurança ao resultado.' },
-    { file: 'radiografia-panoramica-e-tomografia', cat: 'tecnologia', catLabel: 'Exames', title: 'Raio-X e tomografia no mesmo lugar',
-      desc: 'Chega de sair da avaliação com um pedido de exame para fazer em outro endereço. Veja como funciona ter tudo dentro da clínica.' },
-    { file: 'autoestima', cat: 'bem-estar', catLabel: 'Autoestima', title: 'Autoestima e sorriso',
-      desc: 'Colocar a mão na frente da boca na roda de amigos mexe com a vida social e com a saúde. Um olhar sobre o lado emocional de voltar a sorrir.' },
-    { file: 'saude-nutricional', cat: 'bem-estar', catLabel: 'Saúde integral', title: 'Mastigação e saúde nutricional',
-      desc: 'Quem não mastiga bem acaba comendo pior. Entenda a relação entre os dentes, a alimentação e a sua saúde como um todo.' },
-    { file: 'saude-bucal-preventiva', cat: 'prevencao', catLabel: 'Prevenção', title: 'Saúde bucal preventiva',
-      desc: 'Por que não esperar a dor para ir ao dentista. Um diagnóstico precoce resolve pequeno o que poderia virar um problema grande.' },
-    { file: 'pre-natal-odontologico', cat: 'prevencao', catLabel: 'Gestantes', title: 'Pré-natal odontológico',
-      desc: 'Gestante pode ir ao dentista? Não só pode como deve. Saiba por que a saúde da gengiva na gravidez também cuida do bebê.' },
-    { file: 'alinhadores-invisiveis', cat: 'estetica', catLabel: 'Ortodontia', title: 'Alinhadores invisíveis',
-      desc: 'Como funciona o ClearCorrect, o aparelho transparente que sai na hora de comer e de escovar. Mais conforto e discrição para alinhar o sorriso.' }
+      desc: 'A fundadora do Instituto conta a experiência que viveu na infância e por que ela fez do acolhimento a base de tudo. Para quem tem medo e quer dar uma nova chance.' }
   ];
 
   const pad = n => String(n).padStart(2, '0');
@@ -386,33 +371,7 @@
   // pausa o depoimento se ele sair da tela
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) cards().forEach(closeCardVideo); }, { threshold: 0 }).observe(car);
 
-  /* ---------------- conteúdos (blog) ---------------- */
-  const grid = $('#blogGrid');
-  grid.innerHTML = POSTS.map((p, i) => `
-    <button class="post reveal${i === 0 ? ' featured' : ''}" data-cat="${p.cat}" data-k="${i}" data-delay="${i % 4}">
-      <div class="post-media">
-        <img src="${VID}blog/${p.file}.jpg" alt="" loading="lazy">
-        <span class="p-cat">${p.catLabel}</span>
-        <span class="p-play"><i><svg><use href="#i-play"/></svg></i><span>Assistir</span></span>
-      </div>
-      <div class="post-body">
-        <h3>${p.title}</h3>
-        <p>${p.desc}</p>
-        <span class="link-arrow">Assistir ao vídeo <svg><use href="#i-arrow"/></svg></span>
-      </div>
-    </button>`).join('');
-  observeReveals(grid);
-
-  $$('#filters button').forEach(b => b.addEventListener('click', () => {
-    $$('#filters button').forEach(x => x.classList.toggle('on', x === b));
-    const f = b.dataset.f;
-    $$('.post', grid).forEach(p => {
-      const show = f === 'todos' || p.dataset.cat === f;
-      p.classList.toggle('hidden', !show);
-      p.classList.toggle('featured', f === 'todos' && p.dataset.k === '0');
-    });
-  }));
-
+  /* ---------------- modal de vídeo ---------------- */
   const modal = $('#vmodal');
   const mv = $('#vmodalVideo');
   const openPost = p => {
@@ -431,7 +390,6 @@
   modal.addEventListener('close', () => { mv.pause(); document.body.style.overflow = ''; });
   $('#vmodalClose').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal || e.target.classList.contains('vmodal-inner')) closeModal(); });
-  grid.addEventListener('click', e => { const b = e.target.closest('.post'); if (b) openPost(POSTS[+b.dataset.k]); });
   $$('[data-video]').forEach(b => b.addEventListener('click', () => openPost(POSTS.find(p => p.file === b.dataset.video))));
 
   /* ---------------- FAQ: um aberto por vez ---------------- */
