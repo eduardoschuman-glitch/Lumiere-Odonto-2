@@ -77,9 +77,48 @@
      Se a capa for mais alta que a tela (celular baixo), ela rola
      até mostrar o rodapé dela e só então fica parada. */
   const hero = $('.hero');
-  const pinHero = () => { hero.style.top = Math.min(0, innerHeight - hero.offsetHeight) + 'px'; };
+  const heroStrip = $('.hero-strip');
+  const pinHero = () => {
+    hero.style.top = Math.min(0, innerHeight - hero.offsetHeight) + 'px';
+    // o vídeo da capa termina exatamente na linha de cima da faixa de selos
+    hero.style.setProperty('--strip-h', heroStrip.offsetHeight + 'px');
+  };
   pinHero();
   addEventListener('resize', pinHero);
+  if ('ResizeObserver' in window) new ResizeObserver(pinHero).observe(heroStrip);
+
+  /* ---------------- vídeo de fundo da primeira dobra ----------------
+     A imagem parada aparece na hora (é ela que o navegador mede como
+     carregamento). O vídeo só começa a baixar depois que a página abriu:
+     o horizontal no desktop, o vertical no celular (até 640 px), e nada
+     com economia de dados ligada. Toca mesmo com "movimento reduzido"
+     (muitos Windows vêm assim), porque é um plano calmo.
+     Quando a página cobre a capa, ele pausa para não gastar processador. */
+  const heroVid = $('.hero-video');
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (heroVid && !saveData) {
+    const mqMobile = matchMedia('(max-width: 640px)');
+    const heroSrc = () => mqMobile.matches ? heroVid.dataset.mobile : heroVid.dataset.desktop;
+    const startHeroVid = () => {
+      heroVid.src = heroSrc();
+      heroVid.addEventListener('playing', () => heroVid.classList.add('on'));
+      heroVid.play().catch(() => {});
+      // girou o tablet ou mudou a largura da janela: troca para o vídeo certo
+      mqMobile.addEventListener('change', () => {
+        heroVid.classList.remove('on');
+        heroVid.src = heroSrc();
+        heroVid.play().catch(() => {});
+      });
+      let covered = false;
+      addEventListener('scroll', () => {
+        const c = scrollY > hero.offsetHeight;
+        if (c === covered) return;
+        covered = c;
+        c ? heroVid.pause() : heroVid.play().catch(() => {});
+      }, { passive: true });
+    };
+    document.readyState === 'complete' ? startHeroVid() : addEventListener('load', startHeroVid, { once: true });
+  }
 
   /* ---------------- parallax ---------------- */
   if (!reduce) {
