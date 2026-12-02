@@ -422,10 +422,19 @@ body.menu-open .header .menu-btn span { background: var(--creme); }
 .doctor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .doctor-chips .chip { background: var(--creme); }
 .doctor-copy .btn { margin-top: 32px; }
-.founder-photo.doctor-photo .ring { inset: -18px auto auto -18px; }
-.founder-photo.doctor-photo .ring img { left: auto; right: -6px; }
-.founder-photo.doctor-photo .sig { right: auto; left: -24px; }
-.founder-photo.doctor-photo .arch img { object-position: 55% 30%; }
+/* retrato do doutor: foto reta, bloco azul deslocado e linha fina, sem arco nem rosa */
+.doctor-portrait { position: relative; width: 100%; max-width: 460px; justify-self: center; padding: 0 30px 30px 0; }
+.doctor-portrait::before { content: ""; position: absolute; top: 30px; left: 30px; right: 0; bottom: 0; background: var(--azul); border-radius: 6px; }
+.doctor-portrait::after { content: ""; position: absolute; top: -16px; left: -16px; right: 46px; bottom: 46px; border: 1px solid rgba(32, 39, 82, .28); border-radius: 6px; pointer-events: none; }
+.dp-frame { position: relative; z-index: 1; margin: 0; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: var(--sombra); }
+.dp-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 0; transition: transform 1.6s var(--ease); }
+.doctor-portrait:hover .dp-frame img { transform: scale(1.03); }
+.doctor-portrait .sig {
+  position: absolute; z-index: 2; left: -30px; bottom: 64px; background: var(--creme); border-radius: 6px; padding: 16px 22px 16px 20px;
+  border-left: 3px solid var(--azul); box-shadow: var(--sombra-suave);
+}
+.doctor-portrait .sig strong { display: block; font-family: var(--serif); font-size: 21px; color: var(--azul); line-height: 1.1; }
+.doctor-portrait .sig small { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-suave); opacity: .8; }
 
 /* ==========================================================
    PROTOCOLO (destaque escuro)
@@ -843,8 +852,8 @@ body.menu-open .header .menu-btn span { background: var(--creme); }
 }
 @media (max-width: 900px) {
   .intro-grid, .why-grid, .feature-box, .viewer, .tech-grid, .visit, .fear-grid, .founder-grid, .where-grid, .faq-grid, .doctor-grid, .also-grid { grid-template-columns: 1fr; }
-  .doctor-photo { order: -1; max-width: 380px; }
-  .founder-photo.doctor-photo .sig { left: 0; }
+  .doctor-portrait { order: -1; max-width: 420px; }
+  .doctor-portrait .sig { left: -12px; bottom: 54px; }
   .why-sticky { position: static; }
   .mvv { grid-template-columns: 1fr; }
   .reel { width: min(100%, 360px); }
